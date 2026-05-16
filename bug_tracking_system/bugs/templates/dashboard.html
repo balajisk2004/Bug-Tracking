@@ -1,0 +1,415 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Colorful Marquee Section -->
+    <div class="card mb-4" style="background: linear-gradient(135deg, #ea66e6 0%, #108fd8 100%); border: none;">
+        <div class="card-body py-3">
+            <marquee behavior="scroll" direction="left" scrollamount="3" onmouseover="this.stop()" onmouseout="this.start()">
+                <span style="color: #FFD700; font-size: 18px; font-weight: bold;">
+                    <i class="fas fa-bug"></i>  BUG TRACKING SYSTEM 
+                    | <span style="color: #FF6B6B;">Total Bugs: {{ total_bugs }}</span> 
+                    | <span style="color: #FFE66D;">Open: {{ open_bugs }}</span> 
+                    | <span style="color: #4ECDC4;">In Progress: {{ in_progress_bugs }}</span> 
+                    | <span style="color: #95E77E;">Resolved: {{ resolved_bugs }}</span> 
+                    | <span style="color: #D3D3D3;">Closed: {{ closed_bugs }}</span>
+                    | 🎯 Track, Manage, and Resolve Bugs Efficiently!
+                </span>
+            </marquee>
+        </div>
+    </div>
+
+    <h2 class="mb-4">
+        <i class="fas fa-tachometer-alt"></i> Dashboard 
+        <small style="color: #28a745; font-size: 16px;">
+            <i class="fas fa-check-circle"></i> Resolved + Closed: 
+            <span style="color: #28a745; font-weight: bold;">
+                {% if total_bugs > 0 %}
+                    {{ resolved_bugs|add:closed_bugs }} ({{ resolved_bugs|add:closed_bugs|floatformat:0 }}%)
+                {% else %}
+                    0 (0%)
+                {% endif %}
+            </span>
+        </small>
+    </h2>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-2 mb-3">
+            <a href="/filter/all/" class="text-decoration-none">
+                <div class="card text-white bg-primary card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-database fa-3x mb-2"></i>
+                        <h5 class="card-title">Total Bugs</h5>
+                        <h2 class="mb-0">{{ total_bugs }}</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-2 mb-3">
+            <a href="/filter/open/" class="text-decoration-none">
+                <div class="card text-white bg-warning card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-exclamation-circle fa-3x mb-2"></i>
+                        <h5 class="card-title">Open</h5>
+                        <h2 class="mb-0">{{ open_bugs }}</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-2 mb-3">
+            <a href="/filter/in_progress/" class="text-decoration-none">
+                <div class="card text-white bg-info card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-spinner fa-3x mb-2"></i>
+                        <h5 class="card-title">In Progress</h5>
+                        <h2 class="mb-0">{{ in_progress_bugs }}</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-2 mb-3">
+            <a href="/filter/resolved/" class="text-decoration-none">
+                <div class="card text-white bg-success card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-check-circle fa-3x mb-2"></i>
+                        <h5 class="card-title">Resolved</h5>
+                        <h2 class="mb-0">{{ resolved_bugs }}</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-2 mb-3">
+            <a href="/filter/closed/" class="text-decoration-none">
+                <div class="card text-white bg-secondary card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-archive fa-3x mb-2"></i>
+                        <h5 class="card-title">Closed</h5>
+                        <h2 class="mb-0">{{ closed_bugs }}</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-2 mb-3">
+            <a href="/bugs/?assigned=me" class="text-decoration-none">
+                <div class="card text-white bg-dark card-hover">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-check fa-3x mb-2"></i>
+                        <h5 class="card-title">My Tasks</h5>
+                        <h2 class="mb-0">{{ my_assigned_bugs }}</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Charts Row - Status & Priority Distribution -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Bug Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Priority Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="priorityChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Bugs</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Created By</th>
+                                    <th>Created At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bug in recent_bugs %}
+                                <tr onclick="window.location.href='/bugs/{{ bug.id }}/'" style="cursor: pointer;">
+                                    <td>#{{ bug.id }}</td>
+                                    <td>{{ bug.title|truncatechars:40 }}</td>
+                                    <td>
+                                        <span class="status-badge status-{{ bug.status }}">
+                                            {{ bug.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="priority-badge priority-{{ bug.priority }}">
+                                            {{ bug.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ bug.created_by.username }}</td>
+                                    <td>{{ bug.created_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center">No bugs found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pass data as JSON script tags -->
+{{ status_stats|json_script:"status-data" }}
+{{ priority_stats|json_script:"priority-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Function to get data from json_script
+    function getChartData(elementId) {
+        var element = document.getElementById(elementId);
+        if (element && element.textContent) {
+            try {
+                var data = JSON.parse(element.textContent);
+                console.log(elementId + ' data:', data); // Debug log
+                return data;
+            } catch(e) {
+                console.error('Error parsing ' + elementId + ':', e);
+                return [];
+            }
+        }
+        return [];
+    }
+    
+    // Get status data
+    var statusData = getChartData('status-data');
+    var priorityData = getChartData('priority-data');
+    
+    // Status Distribution Chart
+    if (statusData && statusData.length > 0) {
+        var statusLabels = [];
+        var statusCounts = [];
+        var statusColors = [];
+        
+        for (var i = 0; i < statusData.length; i++) {
+            statusLabels.push(statusData[i].status);
+            statusCounts.push(statusData[i].count);
+            
+            if (statusData[i].status === 'OPEN') statusColors.push('#ffc107');
+            else if (statusData[i].status === 'IN_PROGRESS') statusColors.push('#17a2b8');
+            else if (statusData[i].status === 'RESOLVED') statusColors.push('#28a745');
+            else if (statusData[i].status === 'CLOSED') statusColors.push('#6c757d');
+            else statusColors.push('#667eea');
+        }
+        
+        var statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'pie',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusCounts,
+                    backgroundColor: statusColors,
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.label || '';
+                                var value = context.parsed || 0;
+                                var total = 0;
+                                for (var j = 0; j < context.dataset.data.length; j++) {
+                                    total += context.dataset.data[j];
+                                }
+                                var percentage = ((value / total) * 100).toFixed(1);
+                                return label + ': ' + value + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById('statusChart').style.display = 'none';
+        document.getElementById('statusChart').parentElement.innerHTML += '<p class="text-center text-muted mt-3">No status data available. Create some bugs to see the chart.</p>';
+    }
+    
+    // Priority Distribution Chart
+    if (priorityData && priorityData.length > 0) {
+        var priorityLabels = [];
+        var priorityCounts = [];
+        var priorityColors = [];
+        
+        for (var i = 0; i < priorityData.length; i++) {
+            priorityLabels.push(priorityData[i].priority);
+            priorityCounts.push(priorityData[i].count);
+            
+            if (priorityData[i].priority === 'CRITICAL') priorityColors.push('#721c24');
+            else if (priorityData[i].priority === 'HIGH') priorityColors.push('#dc3545');
+            else if (priorityData[i].priority === 'MEDIUM') priorityColors.push('#ffc107');
+            else if (priorityData[i].priority === 'LOW') priorityColors.push('#28a745');
+            else priorityColors.push('#17a2b8');
+        }
+        
+        var priorityCtx = document.getElementById('priorityChart').getContext('2d');
+        new Chart(priorityCtx, {
+            type: 'bar',
+            data: {
+                labels: priorityLabels,
+                datasets: [{
+                    label: 'Number of Bugs',
+                    data: priorityCounts,
+                    backgroundColor: priorityColors,
+                    borderRadius: 5,
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            precision: 0
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Bugs',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Priority Level',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Count: ' + context.parsed.y;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById('priorityChart').style.display = 'none';
+        document.getElementById('priorityChart').parentElement.innerHTML += '<p class="text-center text-muted mt-3">No priority data available. Create some bugs to see the chart.</p>';
+    }
+</script>
+
+<style>
+    .card-hover {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .card-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    
+    .status-badge, .priority-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        display: inline-block;
+    }
+    
+    .status-OPEN { 
+        background: #ffc107;
+         color: #000;
+         }
+    .status-IN_PROGRESS {
+         background: #17a2b8; 
+        color: #fff;
+     }
+    .status-RESOLVED { 
+        background: #28a745; 
+        color: #fff;
+     }
+    .status-CLOSED {
+         background: #6c757d;
+          color: #fff;
+         }
+    
+    .priority-HIGH { 
+        background: #dc3545;
+         color: #fff;
+         }
+    .priority-MEDIUM { 
+        background: #ffc107;
+         color: #000;
+         }
+    .priority-LOW { 
+        background: #28a745;
+         color: #fff;
+         }
+    .priority-CRITICAL {
+         background: #721c24;
+          color: #fff; }
+    
+    .table tbody tr {
+        transition: all 0.3s;
+    }
+    
+    .table tbody tr:hover {
+        background-color: rgba(102, 126, 234, 0.1);
+    }
+</style>
+{% endblock %}
