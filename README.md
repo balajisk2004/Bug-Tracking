@@ -1,13 +1,6 @@
 # 🐛 Bug Tracking System
 
 A full-featured Bug Tracking System built with **Django** and **MySQL** that helps teams create, assign, track, and resolve software bugs efficiently through a structured workflow.
-
-![Django](https://img.shields.io/badge/Django-4.2-green)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-5.1-purple)
-![Python](https://img.shields.io/badge/Python-3.10+-yellow)
-![License](https://img.shields.io/badge/License-MIT-red)
-
 ---
 
 ## 📌 Features
@@ -160,30 +153,6 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open your browser and visit: **http://127.0.0.1:8000/**
-
----
-
-## 📸 Screenshots
-
-### 🏠 Home Page
-![Home Page](screenshots/home.png)
-
-### 📊 Dashboard
-![Dashboard](screenshots/dashboard.png)
-
-### 📝 Bug List
-![Bug List](screenshots/bug_list.png)
-
-### 🔍 Bug Details
-![Bug Details](screenshots/bug_detail.png)
-
-### 📈 Status Distribution Chart
-![Status Chart](screenshots/charts.png)
-
-> Create a `screenshots/` folder in the repo root and add your images with the file names above.
-
----
 
 ## 🎯 Workflow
 
@@ -274,55 +243,5 @@ pip install -r requirements.txt
 3. View the Priority Distribution (bar chart)
 4. Click a statistic card to drill down
 
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/AmazingFeature`
-3. Commit your changes: `git commit -m 'Add AmazingFeature'`
-4. Push to the branch: `git push origin feature/AmazingFeature`
-5. Open a Pull Request
-
----
-
-## 📝 License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-## 👨‍💻 Author
-
-**Your Name**
-
-- GitHub: [@your-username](https://github.com/your-username)
-- LinkedIn: [Your Name](https://linkedin.com/in/your-profile)
-- Email: your.email@example.com
-
----
-
-## 🙏 Acknowledgments
-
-- [Django Documentation](https://docs.djangoproject.com/)
-- [Bootstrap 5](https://getbootstrap.com/)
-- [Chart.js](https://www.chartjs.org/)
-- [Font Awesome](https://fontawesome.com/)
-
----
-
-## ⭐ Show Your Support
-
-If you found this project helpful, please give it a ⭐ on GitHub!
-
-## 📊 Project Stats
-
-![Stars](https://img.shields.io/github/stars/your-username/bug-tracking-system?style=social)
-![Forks](https://img.shields.io/github/forks/your-username/bug-tracking-system?style=social)
-![Issues](https://img.shields.io/github/issues/your-username/bug-tracking-system)
-
----
 
 Made with ❤️ using Django & MySQL
