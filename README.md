@@ -33,47 +33,6 @@ A full-featured Bug Tracking System built with **Django** and **MySQL** that hel
 
 ---
 
-## 📂 Project Structure
-
-```text
-bug_tracking_system/
-│
-├── bug_tracking_system/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-│
-├── bugs/
-│   ├── migrations/
-│   ├── templates/
-│   │   ├── base.html
-│   │   ├── dashboard.html
-│   │   ├── home.html
-│   │   ├── bugs/
-│   │   │   ├── bug_list.html
-│   │   │   ├── bug_detail.html
-│   │   │   ├── bug_form.html
-│   │   │   ├── bug_confirm_delete.html
-│   │   │   └── filtered_bugs.html
-│   │   └── registration/
-│   │       ├── login.html
-│   │       └── register.html
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-│
-├── static/
-├── manage.py
-├── requirements.txt
-└── README.md
-```
-
----
-
 ## 🚀 Getting Started
 
 ### Prerequisites
